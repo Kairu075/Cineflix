@@ -46,7 +46,7 @@ $foodOrders = json_decode($foodOrdersRaw, true) ?? [];
 
 // ── Load schedule ──
 $stmt = $db->prepare("
-    SELECT s.*, r.base_price, r.room_id, m.discount_percent,
+    SELECT s.*, r.base_price, r.id AS room_id, m.discount_percent,
            COALESCE(s.price_override, r.base_price) AS effective_price
     FROM schedules s
     JOIN rooms r ON r.id = s.room_id
