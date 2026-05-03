@@ -54,12 +54,8 @@ cineflix/
 
 ---
 
-## ⚡ Quick Setup
+##  Quick Setup
 
-### 1. Requirements
-- PHP 8.0+
-- MySQL 5.7+ or MariaDB 10.4+
-- Apache/Nginx with mod_rewrite
 
 ### 2. Database Setup
 ```sql
@@ -91,7 +87,7 @@ Options -Indexes
 
 ---
 
-## 🔐 Demo Credentials
+##  Demo Credentials
 
 | Role  | Email                 | Password  |
 |-------|-----------------------|-----------|
@@ -100,7 +96,7 @@ Options -Indexes
 
 ---
 
-## 🎬 Movies (Seeded)
+## Movies (Seeded)
 
 | Movie                      | Genre           | Duration | Discount |
 |----------------------------|-----------------|----------|----------|
@@ -112,7 +108,7 @@ Options -Indexes
 
 ---
 
-## 🏢 Branches (Seeded)
+## Branches (Seeded)
 
 | Branch              | City        | Room Types               |
 |---------------------|-------------|--------------------------|
@@ -122,7 +118,7 @@ Options -Indexes
 
 ---
 
-## 🗄️ Database Tables
+## Database Tables
 
 | Table          | Purpose                              |
 |----------------|--------------------------------------|
@@ -141,7 +137,7 @@ Options -Indexes
 
 ---
 
-## 💳 Payment Methods
+##  Payment Methods
 
 | Method      | Flow                                          |
 |-------------|-----------------------------------------------|
@@ -153,7 +149,7 @@ Options -Indexes
 
 ---
 
-## 🪑 Seat System
+##  Seat System
 
 - **Auto-generated** on room creation (rows × seats per row)
 - **Seat types:**
@@ -167,7 +163,7 @@ Options -Indexes
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 ### User Features
 - ✅ Multi-seat selection with visual seat map
@@ -192,21 +188,6 @@ Options -Indexes
 
 ---
 
-## 🎨 UI/UX
-
-- Netflix-inspired dark theme
-- Animated hero with particle effects
-- Smooth hover transitions on movie/branch cards
-- Responsive (mobile-first)
-- Sticky booking summary panel
-- Interactive seat map with row labels + aisle gap
-- Seat pop animation on selection
-- Flash messages (auto-dismiss)
-- Empty states with call-to-action
-- Admin sidebar navigation
-
----
-
 ## 🔧 Customization
 
 ### Adding a New Branch
@@ -225,7 +206,7 @@ Options -Indexes
 
 ---
 
-## 📱 Mobile Support
+## Mobile Support
 
 All pages are responsive with:
 - Collapsible mobile navigation
@@ -235,4 +216,4 @@ All pages are responsive with:
 
 ---
 
-*Built for the Philippines — supports GCash, Maya, and Philippine Peso (₱)*
+*Developed by: Kyle Dominic Yap*

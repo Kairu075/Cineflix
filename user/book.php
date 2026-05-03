@@ -407,10 +407,16 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-initSeatMap({ scheduleId: <?= $scheduleId ?>, basePrice: <?= $finalBase ?>, maxSeats: 10 });
-startCountdown(600, function() {
-    showToast('Your reservation time has expired. Please start over.', 'error');
-    setTimeout(() => window.location.href = '/cineflix/user/movie.php?id=<?= $schedule['movie_id'] ?>', 2500);
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof initSeatMap === 'function') {
+        initSeatMap({ scheduleId: <?= $scheduleId ?>, basePrice: <?= $finalBase ?>, maxSeats: 10 });
+    }
+    if (typeof startCountdown === 'function') {
+        startCountdown(600, function() {
+            showToast('Your reservation time has expired. Please start over.', 'error');
+            setTimeout(() => window.location.href = '/cineflix/user/movie.php?id=<?= $schedule['movie_id'] ?>', 2500);
+        });
+    }
 });
 </script>
 

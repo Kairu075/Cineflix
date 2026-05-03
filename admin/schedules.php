@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Manage Schedules';
-require_once __DIR__ . '/admin-header.php';
+require_once __DIR__ . '/../includes/functions.php';
+requireAdmin();
 $db = getDB();
 
 $action = $_GET['action'] ?? 'list';
@@ -22,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($_POST['schedule_id']) && $_POST['schedule_id']) {
             $sid = (int)$_POST['schedule_id'];
             $stmt = $db->prepare("UPDATE schedules SET movie_id=?,room_id=?,show_date=?,show_time=?,price_override=?,is_active=? WHERE id=?");
-            $stmt->bind_param('iissdi i', $movieId,$roomId,$showDate,$showTime,$priceOver,$isActive,$sid);
+            $stmt->bind_param('iissdii', $movieId,$roomId,$showDate,$showTime,$priceOver,$isActive,$sid);
             $stmt->execute();
             flashMessage('success', 'Schedule updated.');
         } else {
@@ -45,6 +46,8 @@ if ($action === 'delete' && $editId) {
     header('Location: /cineflix/admin/schedules.php');
     exit;
 }
+
+require_once __DIR__ . '/admin-header.php';
 
 // Load for editing
 $editSchedule = null;
