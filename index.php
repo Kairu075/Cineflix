@@ -49,7 +49,8 @@ $totalBookings = $db->query("SELECT COUNT(*) FROM bookings WHERE status != 'canc
             YOUR NEXT<br><span class="hero-title-accent">BIG SCREEN</span><br>MOMENT
         </h1>
         <p class="hero-subtitle">
-            Book multiple seats, choose your experience, and pay your way — across <?= $totalBranches ?> branches in Metro Manila.
+            <strong>Step Into the Ultimate Movie Experience </strong> in <br>
+             <?= $totalBranches ?> branches across Metro Manila.
         </p>
         <div class="hero-actions">
             <a href="/cineflix/user/branches.php" class="btn btn-primary btn-lg">Book Tickets</a>
