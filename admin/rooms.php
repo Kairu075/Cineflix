@@ -28,9 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flashMessage('success', 'Room updated.');
         } else {
             $stmt = $db->prepare("INSERT INTO rooms (branch_id,name,type,total_rows,seats_per_row,base_price,is_active) VALUES(?,?,?,?,?,?,?)");
-            $stmt->bind_param('issii di', $branchId,$name,$type,$totalRows,$seatsPerRow,$basePrice,$isActive);
-            // Correct bind
-            $stmt = $db->prepare("INSERT INTO rooms (branch_id,name,type,total_rows,seats_per_row,base_price,is_active) VALUES(?,?,?,?,?,?,?)");
             $stmt->bind_param('issiidi', $branchId,$name,$type,$totalRows,$seatsPerRow,$basePrice,$isActive);
             $stmt->execute();
             $newRoomId = $db->insert_id;

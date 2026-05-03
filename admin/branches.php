@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Manage Branches';
-require_once __DIR__ . '/admin-header.php';
+require_once __DIR__ . '/../includes/functions.php';
+requireAdmin();
 $db = getDB();
 
 $action = $_GET['action'] ?? 'list';
@@ -44,6 +45,8 @@ if ($action === 'delete' && $editId) {
     header('Location: /cineflix/admin/branches.php');
     exit;
 }
+
+require_once __DIR__ . '/admin-header.php';
 
 $editBranch = null;
 if ($action === 'edit' && $editId) {
