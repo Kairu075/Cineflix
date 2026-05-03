@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Manage Rooms';
-require_once __DIR__ . '/admin-header.php';
+require_once __DIR__ . '/../includes/functions.php';
+requireAdmin();
 $db = getDB();
 
 $action   = $_GET['action'] ?? 'list';
@@ -57,6 +58,8 @@ if ($action === 'delete' && $editId) {
     header('Location: /cineflix/admin/rooms.php');
     exit;
 }
+
+require_once __DIR__ . '/admin-header.php';
 
 $editRoom = null;
 if ($action === 'edit' && $editId) {
