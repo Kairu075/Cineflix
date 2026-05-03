@@ -36,7 +36,7 @@ $totalBookings = $db->query("SELECT COUNT(*) FROM bookings WHERE status != 'canc
         Example: src="/cineflix/assets/videos/hero-reel.mp4"
     -->
     <video class="hero-video-bg" autoplay muted loop playsinline poster="">
-        <source src="" type="video/mp4">
+        <source src="/cineflix/assets/videos/hero-reel.mp4" type="video/mp4">
     </video>
     <div class="hero-overlay"></div>
 
