@@ -1,10 +1,10 @@
 # 🎬 CINEFLIX — Full Stack Cinema Booking System
 
-A production-grade, Netflix-inspired cinema booking and management system built with Vanilla PHP, MySQL, HTML, CSS, and JavaScript.
+Cinema booking and management system built with Vanilla PHP, MySQL, HTML, CSS, and JavaScript.
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 cineflix/
@@ -54,16 +54,6 @@ cineflix/
 
 ---
 
-##  Quick Setup
-
-
-### 2. Database Setup
-```sql
--- In MySQL/phpMyAdmin, run:
-SOURCE /path/to/cineflix/config/schema.sql;
-```
-This creates the database, all 12 tables, and seeds realistic data.
-
 ### 3. Configure Database
 Edit `config/database.php`:
 ```php
@@ -73,13 +63,6 @@ define('DB_PASS', 'your_mysql_password');
 define('DB_NAME', 'cineflix');
 ```
 
-### 4. Web Server Setup (Apache)
-Place the `cineflix/` folder in your web root (e.g., `htdocs/` or `www/`).
-
-```apache
-# Optional: .htaccess for clean URLs
-Options -Indexes
-```
 
 ### 5. Access the App
 - **Frontend:** `http://localhost/cineflix/`
@@ -96,7 +79,7 @@ Options -Indexes
 
 ---
 
-## Movies (Seeded)
+##  Movies (Seeded)
 
 | Movie                      | Genre           | Duration | Discount |
 |----------------------------|-----------------|----------|----------|
@@ -108,7 +91,7 @@ Options -Indexes
 
 ---
 
-## Branches (Seeded)
+##  Branches (Seeded)
 
 | Branch              | City        | Room Types               |
 |---------------------|-------------|--------------------------|
@@ -118,7 +101,7 @@ Options -Indexes
 
 ---
 
-## Database Tables
+##  Database Tables
 
 | Table          | Purpose                              |
 |----------------|--------------------------------------|
@@ -188,32 +171,18 @@ Options -Indexes
 
 ---
 
-## 🔧 Customization
+##  UI/UX
 
-### Adding a New Branch
-1. Go to Admin → Branches → Add Branch
-2. Go to Admin → Rooms → Add Room (seats auto-generated)
-3. Go to Admin → Schedules → Add Schedule
+- Netflix-inspired dark theme
+- Animated hero with particle effects
+- Smooth hover transitions on movie/branch cards
+- Responsive (mobile-first)
+- Sticky booking summary panel
+- Interactive seat map with row labels + aisle gap
+- Seat pop animation on selection
+- Flash messages (auto-dismiss)
+- Empty states with call-to-action
+- Admin sidebar navigation
 
-### Adding a New Movie
-1. Admin → Movies → Add Movie
-2. Admin → Schedules → Add Schedule (links movie to a room/branch)
-
-### Changing Seat Prices
-- Room base price: Admin → Rooms → Edit
-- Per-schedule override: Admin → Schedules → Edit → Price Override
-- Movie discount: Admin → Movies → Edit → Discount %
-
----
-
-## Mobile Support
-
-All pages are responsive with:
-- Collapsible mobile navigation
-- Scrollable seat map
-- Stacked grid layouts on small screens
-- Touch-friendly seat/food controls
-
----
 
 *Developed by: Kyle Dominic Yap*

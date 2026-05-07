@@ -1,7 +1,6 @@
 <?php
 $pageTitle = 'Manage Rooms';
-require_once __DIR__ . '/../includes/functions.php';
-requireAdmin();
+require_once __DIR__ . '/admin-header.php';
 $db = getDB();
 
 $action   = $_GET['action'] ?? 'list';
@@ -28,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
             flashMessage('success', 'Room updated.');
         } else {
+            $stmt = $db->prepare("INSERT INTO rooms (branch_id,name,type,total_rows,seats_per_row,base_price,is_active) VALUES(?,?,?,?,?,?,?)");
+            $stmt->bind_param('issii di', $branchId,$name,$type,$totalRows,$seatsPerRow,$basePrice,$isActive);
+            // Correct bind
             $stmt = $db->prepare("INSERT INTO rooms (branch_id,name,type,total_rows,seats_per_row,base_price,is_active) VALUES(?,?,?,?,?,?,?)");
             $stmt->bind_param('issiidi', $branchId,$name,$type,$totalRows,$seatsPerRow,$basePrice,$isActive);
             $stmt->execute();
@@ -58,8 +60,6 @@ if ($action === 'delete' && $editId) {
     header('Location: /cineflix/admin/rooms.php');
     exit;
 }
-
-require_once __DIR__ . '/admin-header.php';
 
 $editRoom = null;
 if ($action === 'edit' && $editId) {

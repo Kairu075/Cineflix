@@ -21,13 +21,9 @@ $stmt->bind_param('i', $scheduleId);
 $stmt->execute();
 $schedule = $stmt->get_result()->fetch_assoc();
 
-if (!$schedule) {
-    flashMessage('error', 'Invalid schedule.');
-    header('Location: /cineflix/user/movies.php');
-    exit;
-}
+if (!$schedule) { flashMessage('error', 'Invalid schedule.'); header('Location: /cineflix/user/movies.php'); exit; }
 
-// All seats with booking status
+// Seats
 $seats = $db->query("
     SELECT se.*,
            CASE WHEN bk_active.id IS NOT NULL THEN 1 ELSE 0 END AS is_booked
@@ -42,8 +38,7 @@ $seats = $db->query("
     ORDER BY se.row_label, se.seat_number
 ")->fetch_all(MYSQLI_ASSOC);
 
-// Group by row
-$seatsByRow = [];
+$seatsByRow  = [];
 foreach ($seats as $s) $seatsByRow[$s['row_label']][] = $s;
 
 $basePrice   = (float)$schedule['effective_price'];
@@ -52,21 +47,17 @@ $finalBase   = round($basePrice * (1 - $discount / 100), 2);
 $totalSeats  = count($seats);
 $bookedCount = count(array_filter($seats, fn($s) => $s['is_booked']));
 
+// Food
 $foods = $db->query("SELECT * FROM food_items WHERE is_available=1 ORDER BY category, name")->fetch_all(MYSQLI_ASSOC);
 $foodByCategory = [];
 foreach ($foods as $f) $foodByCategory[$f['category']][] = $f;
-
 $categoryLabels = ['snack'=>'Snacks','drink'=>'Drinks','combo'=>'Combos','meal'=>'Meals'];
-$categoryIcons  = ['snack'=>'popcorn','drink'=>'cup','combo'=>'gift','meal'=>'gift'];
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="page-content">
-    <!-- Header info -->
-    <div style="padding: calc(var(--nav-h) + 28px) 40px 28px;background:linear-gradient(to bottom, rgba(229,9,20,0.04) 0%, transparent 100%);border-bottom:1px solid var(--border);">
-
-        <!-- Breadcrumb -->
+    <div style="padding:calc(var(--nav-h) + 28px) 40px 28px;background:linear-gradient(to bottom,rgba(229,9,20,0.04) 0%,transparent 100%);border-bottom:1px solid var(--border);">
         <div class="breadcrumb" style="margin-bottom:14px;">
             <a href="/cineflix/user/movies.php">Movies</a>
             <span class="breadcrumb-sep">›</span>
@@ -75,50 +66,26 @@ require_once __DIR__ . '/../includes/header.php';
             <span>Book</span>
         </div>
 
-        <!-- Steps -->
         <div class="booking-steps">
-            <?php $steps = ['Select Show','Pick Seats','Add Food','Payment','Confirm']; ?>
-            <?php foreach ($steps as $i => $label): ?>
+            <?php foreach (['Select Show','Pick Seats','Add Food','Payment','Confirm'] as $i => $label): ?>
                 <?php if ($i > 0): ?><div class="step-line"></div><?php endif; ?>
                 <div class="step <?= $i===0?'done':($i===1?'active':'') ?>">
-                    <div class="step-circle"><?= $i===0?'&#10003;':($i+1) ?></div>
+                    <div class="step-circle"><?= $i===0 ? '&#10003;' : ($i+1) ?></div>
                     <div class="step-label"><?= $label ?></div>
                 </div>
             <?php endforeach; ?>
         </div>
 
-        <!-- Show summary bar -->
         <div style="display:flex;gap:24px;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;">
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Movie</div>
-                <div style="font-weight:700;color:white;font-size:15px;"><?= htmlspecialchars($schedule['movie_title']) ?></div>
-            </div>
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Branch</div>
-                <div style="font-weight:600;color:var(--text-light);"><?= htmlspecialchars($schedule['branch_name']) ?></div>
-            </div>
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Room</div>
-                <div style="font-weight:600;color:var(--text-light);"><?= htmlspecialchars($schedule['room_name']) ?> &mdash; <?= $schedule['room_type'] ?></div>
-            </div>
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Date &amp; Time</div>
-                <div style="font-weight:700;color:var(--red);"><?= date('D, M d Y', strtotime($schedule['show_date'])) ?> &bull; <?= date('g:i A', strtotime($schedule['show_time'])) ?></div>
-            </div>
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Capacity</div>
-                <div style="font-weight:600;color:var(--text-light);"><?= $totalSeats - $bookedCount ?> of <?= $totalSeats ?> available</div>
-            </div>
-            <?php if ($discount > 0): ?>
-            <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Discount</div>
-                <div style="font-weight:700;color:var(--gold);"><?= (int)$discount ?>% OFF</div>
-            </div>
-            <?php endif; ?>
+            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Movie</div><div style="font-weight:700;color:white;font-size:15px;"><?= htmlspecialchars($schedule['movie_title']) ?></div></div>
+            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Branch</div><div style="font-weight:600;color:var(--text-light);"><?= htmlspecialchars($schedule['branch_name']) ?></div></div>
+            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Room</div><div style="font-weight:600;color:var(--text-light);"><?= htmlspecialchars($schedule['room_name']) ?> &mdash; <?= $schedule['room_type'] ?></div></div>
+            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Date &amp; Time</div><div style="font-weight:700;color:var(--red);"><?= date('D, M d Y', strtotime($schedule['show_date'])) ?> &bull; <?= date('g:i A', strtotime($schedule['show_time'])) ?></div></div>
+            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Seats</div><div style="font-weight:600;color:var(--text-light);"><?= $totalSeats - $bookedCount ?> / <?= $totalSeats ?> available</div></div>
+            <?php if ($discount > 0): ?><div><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px;">Discount</div><div style="font-weight:700;color:var(--gold);"><?= (int)$discount ?>% OFF</div></div><?php endif; ?>
         </div>
     </div>
 
-    <!-- MAIN BOOKING GRID -->
     <form method="POST" action="/cineflix/user/process-booking.php" id="bookingForm" onsubmit="return validateBookingForm()">
         <input type="hidden" name="schedule_id" value="<?= $scheduleId ?>">
         <input type="hidden" name="selected_seat_ids" id="selectedSeatIds">
@@ -127,38 +94,26 @@ require_once __DIR__ . '/../includes/header.php';
         <input type="hidden" name="total_amount" id="grandTotalInput" value="0">
 
         <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;padding:24px 40px 60px;align-items:start;">
-
-            <!-- LEFT -->
             <div>
                 <!-- Countdown -->
-                <div class="countdown-timer">
-                    <?= icon('clock', '', '18') ?>
-                    Reservation expires in: <strong><span id="reserveTimer">10:00</span></strong>
-                </div>
+                <div class="countdown-timer"><?= icon('clock','',18) ?> Reservation expires in: <strong><span id="reserveTimer">10:00</span></strong></div>
 
                 <!-- SEAT MAP -->
                 <div class="seat-map-container" style="margin-bottom:28px;">
                     <div style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:white;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
-                        <?= icon('seat', '', '20') ?>
-                        Select Your Seats
-                        <span style="font-size:13px;font-weight:400;color:var(--text-muted);margin-left:4px;">(max 10 per booking)</span>
+                        <?= icon('seat','',20) ?> Select Your Seats
+                        <span style="font-size:13px;font-weight:400;color:var(--text-muted);">(max 10)</span>
                     </div>
-
-                    <!-- Screen -->
-                    <div class="screen-wrapper">
-                        <div class="screen-bar"></div>
-                        <div class="screen-label">Screen</div>
-                    </div>
-
-                    <!-- Legend -->
+                    <div class="screen-wrapper"><div class="screen-bar"></div><div class="screen-label">Screen</div></div>
                     <div class="seat-legend">
                         <div class="legend-item"><div class="legend-swatch ls-available"></div> Available</div>
-                        <div class="legend-item"><div class="legend-swatch ls-premium"></div> Premium (+20%)</div>
+                        <?php if ($schedule['room_type'] === 'VIP'): ?>
+                        <div class="legend-item"><div class="legend-swatch ls-vip"></div> VIP (+50%)</div>
+                        <?php endif; ?>
                         <div class="legend-item"><div class="legend-swatch ls-selected"></div> Selected</div>
                         <div class="legend-item"><div class="legend-swatch ls-booked"></div> Booked</div>
                     </div>
 
-                    <!-- Seats -->
                     <div class="seats-wrapper">
                         <div class="seats-grid">
                             <?php foreach ($seatsByRow as $rowLabel => $rowSeats):
@@ -169,15 +124,10 @@ require_once __DIR__ . '/../includes/header.php';
                                 <?php foreach ($rowSeats as $idx => $seat):
                                     if ($idx === $half) echo '<div class="seat-gap"></div>';
                                     $seatPrice = $finalBase;
-                                    if ($seat['seat_type'] === 'premium') $seatPrice = round($finalBase * 1.2, 2);
-                                    if ($seat['seat_type'] === 'vip')     $seatPrice = round($finalBase * 1.5, 2);
+                                    if ($seat['seat_type'] === 'vip') $seatPrice = round($finalBase * 1.5, 2);
                                     $classes = ['seat'];
-                                    if ($seat['is_booked']) {
-                                        $classes[] = 'seat-booked';
-                                    } else {
-                                        $classes[] = 'seat-available';
-                                        if ($seat['seat_type'] !== 'regular') $classes[] = 'seat-' . $seat['seat_type'];
-                                    }
+                                    if ($seat['is_booked']) { $classes[] = 'seat-booked'; }
+                                    else { $classes[] = 'seat-available'; if ($seat['seat_type'] !== 'regular') $classes[] = 'seat-' . $seat['seat_type']; }
                                     $seatLabel = $rowLabel . $seat['seat_number'];
                                 ?>
                                 <div class="<?= implode(' ', $classes) ?>"
@@ -185,7 +135,7 @@ require_once __DIR__ . '/../includes/header.php';
                                      data-label="<?= $seatLabel ?>"
                                      data-type="<?= $seat['seat_type'] ?>"
                                      data-price="<?= $seatPrice ?>"
-                                     title="<?= $seatLabel ?> — P<?= number_format($seatPrice) ?><?= $seat['seat_type']!=='regular'?' ('.ucfirst($seat['seat_type']).')':'' ?><?= $seat['is_booked']?' (Booked)':'' ?>">
+                                     title="<?= $seatLabel ?> — P<?= number_format($seatPrice) ?><?= $seat['is_booked'] ? ' (Booked)' : '' ?>">
                                     <?= $seat['seat_number'] ?>
                                 </div>
                                 <?php endforeach; ?>
@@ -194,48 +144,41 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php endforeach; ?>
                         </div>
                     </div>
-
                     <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-muted);">
-                        Base price: P<?= number_format($finalBase) ?>/seat
-                        <?php if ($discount > 0): ?>
-                        &mdash; <span style="color:var(--gold);"><?= (int)$discount ?>% discount applied</span>
-                        <?php endif; ?>
+                        Base: P<?= number_format($finalBase) ?>/seat<?= $discount > 0 ? ' &mdash; <span style="color:var(--gold);">' . (int)$discount . '% discount applied</span>' : '' ?>
                     </div>
                 </div>
 
                 <!-- FOOD -->
                 <div style="margin-bottom:28px;">
                     <h3 style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:white;margin-bottom:6px;display:flex;align-items:center;gap:10px;">
-                        <?= icon('popcorn', '', '20') ?>
-                        Food &amp; Drinks
-                        <span style="font-size:13px;font-weight:400;color:var(--text-muted);">— Optional</span>
+                        <?= icon('popcorn','',20) ?> Food &amp; Drinks <span style="font-size:13px;font-weight:400;color:var(--text-muted);">— Optional</span>
                     </h3>
                     <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">Pre-order and collect at the concessions counter.</p>
 
                     <?php foreach ($foodByCategory as $cat => $items): ?>
                     <div style="margin-bottom:20px;">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-                            <?= icon($categoryIcons[$cat] ?? 'gift', '', '16') ?>
-                            <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-gray);"><?= $categoryLabels[$cat] ?? ucfirst($cat) ?></span>
-                        </div>
+                        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-gray);margin-bottom:12px;"><?= $categoryLabels[$cat] ?? ucfirst($cat) ?></div>
                         <div class="food-grid">
                             <?php foreach ($items as $food): ?>
                             <div class="food-card">
-                                <div class="food-icon"><?= icon($categoryIcons[$cat] ?? 'gift', '', '28') ?></div>
-                                <div class="food-name"><?= htmlspecialchars($food['name']) ?></div>
-                                <?php if ($food['description']): ?>
-                                <div class="food-desc"><?= htmlspecialchars($food['description']) ?></div>
-                                <?php endif; ?>
-                                <div class="food-footer">
-                                    <div class="food-price">P<?= number_format($food['price']) ?></div>
-                                    <div class="qty-control">
-                                        <button type="button" class="qty-btn" onclick="updateQty(<?= $food['id'] ?>, -1, <?= $food['price'] ?>)">
-                                            <?= icon('minus', '', '12') ?>
-                                        </button>
-                                        <div class="qty-display" id="qty-<?= $food['id'] ?>">0</div>
-                                        <button type="button" class="qty-btn" onclick="updateQty(<?= $food['id'] ?>, 1, <?= $food['price'] ?>)">
-                                            <?= icon('plus', '', '12') ?>
-                                        </button>
+                                <div class="food-card-img">
+                                    <?php if ($food['image']): ?>
+                                        <img src="<?= htmlspecialchars($food['image']) ?>" alt="<?= htmlspecialchars($food['name']) ?>" loading="lazy">
+                                    <?php else: ?>
+                                        <div class="food-card-img-placeholder"><?= icon('popcorn','',32) ?></div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="food-card-body">
+                                    <div class="food-name"><?= htmlspecialchars($food['name']) ?></div>
+                                    <?php if ($food['description']): ?><div class="food-desc"><?= htmlspecialchars($food['description']) ?></div><?php endif; ?>
+                                    <div class="food-footer">
+                                        <div class="food-price">P<?= number_format($food['price']) ?></div>
+                                        <div class="qty-control">
+                                            <button type="button" class="qty-btn" onclick="updateQty(<?= $food['id'] ?>,-1,<?= $food['price'] ?>)"><?= icon('minus','',12) ?></button>
+                                            <div class="qty-display" id="qty-<?= $food['id'] ?>">0</div>
+                                            <button type="button" class="qty-btn" onclick="updateQty(<?= $food['id'] ?>,1,<?= $food['price'] ?>)"><?= icon('plus','',12) ?></button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -248,155 +191,92 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- PAYMENT -->
                 <div>
                     <h3 style="font-family:var(--font-heading);font-size:18px;font-weight:700;color:white;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
-                        <?= icon('card', '', '20') ?>
-                        Payment Method
+                        <?= icon('card','',20) ?> Payment Method
                     </h3>
-
                     <div class="payment-options">
                         <?php
                         $pmethods = [
-                            'cash'        => ['Cash',        'Pay at counter',    'cash'],
-                            'gcash'       => ['GCash',       'Mobile wallet',     'mobile'],
-                            'maya'        => ['Maya',        'PayMaya / Maya',    'mobile'],
-                            'credit_card' => ['Credit Card', 'Visa / Mastercard', 'card'],
-                            'debit_card'  => ['Debit Card',  'ATM / Debit',       'card'],
+                            'cash'        => ['Cash',        'Pay at counter',    'pm-cash'],
+                            'gcash'       => ['GCash',       'Mobile wallet',     'pm-gcash'],
+                            'maya'        => ['Maya',        'PayMaya / Maya',    'pm-maya'],
+                            'credit_card' => ['Credit Card', 'Visa / Mastercard', 'pm-visa'],
+                            'debit_card'  => ['Debit Card',  'ATM / Debit',       'pm-mastercard'],
                         ];
-                        foreach ($pmethods as $method => [$name, $desc, $ico]):
+                        foreach ($pmethods as $method => [$name, $desc, $logo]):
                         ?>
                         <div class="payment-option" data-method="<?= $method ?>" onclick="selectPayment('<?= $method ?>')">
                             <input type="radio" name="payment_display" value="<?= $method ?>">
-                            <div class="payment-icon"><?= icon($ico, '', '28') ?></div>
+                            <div class="payment-brand-logo">
+                                <img src="/cineflix/assets/icons/<?= $logo ?>.svg" alt="<?= $name ?>">
+                            </div>
                             <div class="payment-name"><?= $name ?></div>
                             <div class="payment-desc"><?= $desc ?></div>
-                            <div class="payment-check"><?= icon('check', '', '10') ?></div>
+                            <div class="payment-check"><?= icon('check','',10) ?></div>
                         </div>
                         <?php endforeach; ?>
                     </div>
 
-                    <!-- Payment detail panels -->
                     <div id="pay-cash" class="payment-detail" style="display:none;">
-                        <div class="alert alert-info">
-                            <?= icon('info', '', '16') ?>
-                            Present your booking code at the counter at least 15 minutes before showtime.
-                        </div>
+                        <div class="alert alert-info"><?= icon('info','',16) ?> Present your booking code at the counter at least 15 minutes before showtime.</div>
                     </div>
-
                     <div id="pay-gcash" class="payment-detail" style="display:none;">
                         <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:8px;">
-                            <div class="form-group" style="margin-bottom:12px;">
-                                <label class="form-label">GCash Mobile Number</label>
-                                <input type="text" name="gcash_number" class="form-control" placeholder="09XX XXX XXXX">
-                            </div>
-                            <div class="alert alert-info" style="margin-bottom:0;">
-                                <?= icon('info', '', '16') ?>
-                                You will receive a GCash payment request after confirmation.
-                            </div>
+                            <div class="form-group" style="margin-bottom:12px;"><label class="form-label">GCash Mobile Number</label><input type="text" name="gcash_number" class="form-control" placeholder="09XX XXX XXXX"></div>
+                            <div class="alert alert-info" style="margin-bottom:0;"><?= icon('info','',16) ?> You will receive a GCash payment request after confirmation.</div>
                         </div>
                     </div>
-
                     <div id="pay-maya" class="payment-detail" style="display:none;">
                         <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:8px;">
-                            <div class="form-group" style="margin-bottom:12px;">
-                                <label class="form-label">Maya Mobile Number</label>
-                                <input type="text" name="maya_number" class="form-control" placeholder="09XX XXX XXXX">
-                            </div>
-                            <div class="alert alert-info" style="margin-bottom:0;">
-                                <?= icon('info', '', '16') ?>
-                                A Maya payment link will be sent to your number.
-                            </div>
+                            <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Maya Mobile Number</label><input type="text" name="maya_number" class="form-control" placeholder="09XX XXX XXXX"></div>
+                            <div class="alert alert-info" style="margin-bottom:0;"><?= icon('info','',16) ?> A Maya payment link will be sent after confirmation.</div>
                         </div>
                     </div>
-
                     <div id="pay-credit_card" class="payment-detail" style="display:none;">
                         <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:8px;">
                             <div class="grid-2">
-                                <div class="form-group" style="grid-column:1/-1;">
-                                    <label class="form-label">Card Number</label>
-                                    <input type="text" name="card_number" class="form-control card-number-input" placeholder="0000 0000 0000 0000">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Name on Card</label>
-                                    <input type="text" name="card_name" class="form-control" placeholder="JUAN DELA CRUZ">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Expiry</label>
-                                    <input type="text" name="card_expiry" class="form-control" placeholder="MM/YY" maxlength="5">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">CVV</label>
-                                    <input type="password" name="card_cvv" class="form-control" placeholder="---" maxlength="4">
-                                </div>
+                                <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Card Number</label><input type="text" name="card_number" class="form-control card-number-input" placeholder="0000 0000 0000 0000"></div>
+                                <div class="form-group"><label class="form-label">Name on Card</label><input type="text" name="card_name" class="form-control" placeholder="JUAN DELA CRUZ"></div>
+                                <div class="form-group"><label class="form-label">Expiry</label><input type="text" name="card_expiry" class="form-control" placeholder="MM/YY" maxlength="5"></div>
+                                <div class="form-group"><label class="form-label">CVV</label><input type="password" name="card_cvv" class="form-control" placeholder="---" maxlength="4"></div>
                             </div>
-                            <div class="alert alert-warning" style="margin-bottom:0;">
-                                <?= icon('warning', '', '16') ?>
-                                Simulation only. No real charge will be made.
-                            </div>
+                            <div class="alert alert-warning" style="margin-bottom:0;"><?= icon('warning','',16) ?> Simulation only. No real charge will be made.</div>
                         </div>
                     </div>
-
                     <div id="pay-debit_card" class="payment-detail" style="display:none;">
                         <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:8px;">
                             <div class="grid-2">
-                                <div class="form-group" style="grid-column:1/-1;">
-                                    <label class="form-label">Card Number</label>
-                                    <input type="text" name="debit_number" class="form-control card-number-input" placeholder="0000 0000 0000 0000">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">PIN</label>
-                                    <input type="password" name="debit_pin" class="form-control" placeholder="------" maxlength="6">
-                                </div>
+                                <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Card Number</label><input type="text" name="debit_number" class="form-control card-number-input" placeholder="0000 0000 0000 0000"></div>
+                                <div class="form-group"><label class="form-label">PIN</label><input type="password" name="debit_pin" class="form-control" placeholder="------" maxlength="6"></div>
                             </div>
-                            <div class="alert alert-warning" style="margin-bottom:0;">
-                                <?= icon('warning', '', '16') ?>
-                                Simulation only. No real charge will be made.
-                            </div>
+                            <div class="alert alert-warning" style="margin-bottom:0;"><?= icon('warning','',16) ?> Simulation only. No real charge will be made.</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT: SUMMARY -->
+            <!-- SUMMARY -->
             <div>
                 <div class="booking-summary">
                     <div class="summary-title">Booking Summary</div>
-
                     <div class="summary-row"><span class="summary-label">Movie</span><span class="summary-value"><?= htmlspecialchars($schedule['movie_title']) ?></span></div>
                     <div class="summary-row"><span class="summary-label">Date</span><span class="summary-value"><?= date('M d, Y', strtotime($schedule['show_date'])) ?></span></div>
                     <div class="summary-row"><span class="summary-label">Time</span><span class="summary-value"><?= date('g:i A', strtotime($schedule['show_time'])) ?></span></div>
                     <div class="summary-row"><span class="summary-label">Room</span><span class="summary-value"><?= htmlspecialchars($schedule['room_name']) ?></span></div>
-
                     <div class="divider"></div>
-
-                    <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">
-                        Seats (<span id="seatCount">0</span>)
-                    </div>
+                    <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Seats (<span id="seatCount">0</span>)</div>
                     <div class="selected-seats-area" id="selectedSeatsDisplay">
                         <span style="color:var(--text-muted);font-size:13px;">No seats selected</span>
                     </div>
-
-                    <div class="summary-row" style="margin-top:14px;">
-                        <span class="summary-label">Seats</span>
-                        <span class="summary-value" style="color:var(--gold-light);font-weight:700;" id="seatTotal">P0.00</span>
-                    </div>
-                    <div class="summary-row">
-                        <span class="summary-label">Food &amp; Drinks</span>
-                        <span class="summary-value" style="color:var(--gold-light);font-weight:700;" id="foodTotal">P0.00</span>
-                    </div>
-
-                    <div class="summary-total-row">
-                        <span>Total</span>
-                        <span class="summary-total-amount" id="grandTotal">P0.00</span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-full" style="margin-top:18px;font-size:15px;padding:14px;">
-                        Confirm Booking
-                    </button>
-                    <p style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-muted);">By booking, you agree to our terms and cancellation policy.</p>
+                    <div class="summary-row" style="margin-top:14px;"><span class="summary-label">Seats</span><span class="summary-value" style="color:var(--gold-light);font-weight:700;" id="seatTotal">P0.00</span></div>
+                    <div class="summary-row"><span class="summary-label">Food &amp; Drinks</span><span class="summary-value" style="color:var(--gold-light);font-weight:700;" id="foodTotal">P0.00</span></div>
+                    <div class="summary-total-row"><span>Total</span><span class="summary-total-amount" id="grandTotal">P0.00</span></div>
+                    <button type="submit" class="btn btn-primary btn-full" style="margin-top:18px;font-size:15px;padding:14px;">Confirm Booking</button>
+                    <p style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-muted);">By booking you agree to our terms and cancellation policy.</p>
                 </div>
 
                 <?php $user = getCurrentUser(); if ($user && $user['loyalty_points'] > 0): ?>
                 <div style="background:rgba(212,160,23,0.08);border:1px solid var(--gold);border-radius:var(--radius-lg);padding:16px;margin-top:14px;text-align:center;">
-                    <?= icon('trophy', '', '24') ?>
+                    <?= icon('trophy','',24) ?>
                     <div style="font-size:22px;font-weight:700;color:var(--gold);margin-top:8px;"><?= $user['loyalty_points'] ?> pts</div>
                     <div style="font-size:12px;color:var(--text-gray);margin-top:2px;">Your loyalty points</div>
                 </div>
@@ -408,15 +288,11 @@ require_once __DIR__ . '/../includes/header.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    if (typeof initSeatMap === 'function') {
-        initSeatMap({ scheduleId: <?= $scheduleId ?>, basePrice: <?= $finalBase ?>, maxSeats: 10 });
-    }
-    if (typeof startCountdown === 'function') {
-        startCountdown(600, function() {
-            showToast('Your reservation time has expired. Please start over.', 'error');
-            setTimeout(() => window.location.href = '/cineflix/user/movie.php?id=<?= $schedule['movie_id'] ?>', 2500);
-        });
-    }
+    initSeatMap({ scheduleId: <?= $scheduleId ?>, basePrice: <?= $finalBase ?>, maxSeats: 10 });
+    startCountdown(600, function() {
+        showToast('Your reservation time has expired. Please start over.', 'error');
+        setTimeout(() => window.location.href = '/cineflix/user/movie.php?id=<?= $schedule['movie_id'] ?>', 2500);
+    });
 });
 </script>
 

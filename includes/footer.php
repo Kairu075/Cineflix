@@ -1,16 +1,13 @@
 <footer class="footer">
     <div class="footer-inner">
         <div class="footer-brand">
-            <!--
-                FOOTER LOGO: Same as navbar — replace with your own image.
-                Example: <img src="/cineflix/assets/images/logo.svg" alt="Cineflix" height="28">
-            -->
+            <!-- Replace with: <img src="/cineflix/assets/images/logo.svg" alt="Cineflix" class="footer-logo-img"> -->
             <div class="footer-logo-text">CINEFLIX</div>
             <p>The Philippines' premier cinema booking platform. Book multiple seats, eat well, pay your way.</p>
             <div class="footer-social">
-                <a href="#" aria-label="Facebook"><?= icon('globe', 'icon', '16') ?></a>
-                <a href="#" aria-label="Instagram"><?= icon('star-outline', 'icon', '16') ?></a>
-                <a href="#" aria-label="Twitter"><?= icon('globe', 'icon', '16') ?></a>
+                <a href="#" aria-label="Facebook"><?= icon('globe','',16) ?></a>
+                <a href="#" aria-label="Instagram"><?= icon('star-outline','',16) ?></a>
+                <a href="#" aria-label="Twitter"><?= icon('globe','',16) ?></a>
             </div>
         </div>
         <div class="footer-links">
@@ -29,9 +26,9 @@
         </div>
         <div class="footer-contact">
             <h4>Contact</h4>
-            <p><?= icon('mobile', 'icon-inline', '16') ?> 02-8888-CINE</p>
-            <p><?= icon('globe', 'icon-inline', '16') ?> hello@cineflix.ph</p>
-            <p><?= icon('location', 'icon-inline', '16') ?> Metro Manila, Philippines</p>
+            <p><?= icon('mobile','icon-inline',16) ?> 02-8888-CINE</p>
+            <p><?= icon('globe','icon-inline',16) ?> hello@cineflix.ph</p>
+            <p><?= icon('location','icon-inline',16) ?> Metro Manila, Philippines</p>
         </div>
     </div>
     <div class="footer-bottom">

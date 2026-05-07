@@ -88,7 +88,7 @@ CREATE TABLE seats (
     room_id INT NOT NULL,
     row_label CHAR(1) NOT NULL,
     seat_number INT NOT NULL,
-    seat_type ENUM('regular','premium','vip') DEFAULT 'regular',
+    seat_type ENUM('regular','vip') DEFAULT 'regular',
     is_active TINYINT(1) DEFAULT 1,
     UNIQUE KEY unique_seat (room_id, row_label, seat_number),
     FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
@@ -403,19 +403,19 @@ INSERT INTO schedules (movie_id, room_id, show_date, show_time) VALUES
 (14, 17, CURDATE(), '09:00:00'), (13, 16, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '12:00:00');
 
 -- Food Items
-INSERT INTO food_items (name, description, price, category) VALUES
-('Classic Popcorn (Large)',   'Buttery, extra large movie popcorn',          150.00, 'snack'),
-('Cheese Popcorn (Large)',    'Loaded with real cheddar',                    170.00, 'snack'),
-('Caramel Popcorn',           'Sweet and crunchy caramel glaze',             160.00, 'snack'),
-('Nachos with Cheese Dip',   'Crispy tortilla chips, warm cheese sauce',     180.00, 'snack'),
-('Hotdog on Stick',           'Jumbo jumbo hotdog, cinema classic',           80.00, 'snack'),
-('Coca-Cola (Large)',         '32oz classic cola',                             90.00, 'drink'),
-('Sprite (Large)',            'Refreshingly citrusy, 32oz',                   90.00, 'drink'),
-('Bottled Water',             'Ice cold mineral water',                        50.00, 'drink'),
-('Iced Coffee',               'Cold brew with cream and sugar',               120.00, 'drink'),
-('Movie Combo 1',             'Large popcorn + 2 drinks',                    300.00, 'combo'),
-('Movie Combo 2',             'Large popcorn + nachos + 2 drinks',           420.00, 'combo'),
-('Family Feast',              '2 large popcorns + 4 drinks + nachos',        750.00, 'combo');
+INSERT INTO food_items (name, description, price, category, image) VALUES
+('Classic Popcorn (Large)',   'Buttery, extra large movie popcorn',          150.00, 'snack', '/cineflix/assets/images/food-popcorn-classic.jpg'),
+('Cheese Popcorn (Large)',    'Loaded with real cheddar',                    170.00, 'snack', '/cineflix/assets/images/food-popcorn-cheese.jpg'),
+('Caramel Popcorn',           'Sweet and crunchy caramel glaze',             160.00, 'snack', '/cineflix/assets/images/food-popcorn-caramel.jpg'),
+('Nachos with Cheese Dip',   'Crispy tortilla chips, warm cheese sauce',     180.00, 'snack', '/cineflix/assets/images/food-nachos.jpg'),
+('Hotdog on Stick',           'Jumbo jumbo hotdog, cinema classic',            80.00, 'snack', '/cineflix/assets/images/food-hotdog.jpg'),
+('Coca-Cola (Large)',         '32oz classic cola',                             90.00, 'drink', '/cineflix/assets/images/food-coca-cola.jpg'),
+('Sprite (Large)',            'Refreshingly citrusy, 32oz',                   90.00, 'drink', '/cineflix/assets/images/food-sprite.jpg'),
+('Bottled Water',             'Ice cold mineral water',                        50.00, 'drink', '/cineflix/assets/images/food-water.jpg'),
+('Iced Coffee',               'Cold brew with cream and sugar',               120.00, 'drink', '/cineflix/assets/images/food-iced-coffee.jpg'),
+('Movie Combo 1',             'Large popcorn + 2 drinks',                    300.00, 'combo', '/cineflix/assets/images/food-combo-1.jpg'),
+('Movie Combo 2',             'Large popcorn + nachos + 2 drinks',           420.00, 'combo', '/cineflix/assets/images/food-combo-2.jpg'),
+('Family Feast',              '2 large popcorns + 4 drinks + nachos',        750.00, 'combo', '/cineflix/assets/images/food-family-feast.jpg');
 
 -- Generate seats via stored procedure
 DELIMITER $$
@@ -446,8 +446,6 @@ BEGIN
             WHILE c <= cols_n DO
                 IF room_type = 'VIP' THEN
                     SET stype = 'vip';
-                ELSEIF r < 2 THEN
-                    SET stype = 'premium';
                 ELSE
                     SET stype = 'regular';
                 END IF;
